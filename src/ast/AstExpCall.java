@@ -1,7 +1,8 @@
 package ast;
 
-import temp.*;
-import ir.*;
+import types.*;
+
+import symboltable.*;
 
 public class AstExpCall extends AstExp
 {
@@ -10,6 +11,7 @@ public class AstExpCall extends AstExp
 	/****************/
 	public String funcName;
 	public AstExpList params;
+	public AstExpVar var;
 
 	/******************/
 	/* CONSTRUCTOR(S) */
@@ -21,6 +23,14 @@ public class AstExpCall extends AstExp
 		/******************************/
 		serialNumber = AstNodeSerialNumber.getFresh();
 
+		this.funcName = funcName;
+		this.params = params;
+	}
+
+	public AstExpCall(AstExpVar var, String funcName, AstExpList params)
+	{
+		serialNumber = AstNodeSerialNumber.getFresh();
+		this.var = var;
 		this.funcName = funcName;
 		this.params = params;
 	}
@@ -53,14 +63,81 @@ public class AstExpCall extends AstExp
 		AstGraphviz.getInstance().logEdge(serialNumber,params.serialNumber);
 	}
 
-	public Temp irMe()
+	@Override
+	public Type semantMe()
 	{
-		Temp t = null;
+		SymbolTable st = SymbolTable.getInstance();
+		TypeFunction funcType = null;
 
-		if (params != null) { t = params.head.irMe(); }
+		if (var != null)
+		{
+			/* [1] Qualified method call: var.funcName(...) */
+			Type varType = var.semantMe();
+			if (varType == null || !(varType instanceof TypeClass))
+			{
+				throwError();
+			}
+			Type member = ((TypeClass) varType).findMember(funcName);
+			if (member == null || !(member instanceof TypeFunction))
+			{
+				throwError();
+			}
+			funcType = (TypeFunction) member;
+		}
+		else
+		{
+			/* [2] Unqualified call: funcName(...) */
+			if (st.currentClass != null)
+			{
+				/* Local variable/parameter shadowing a function name is illegal */
+				if (st.findInMethodScope(funcName) != null)
+				{
+					throwError();
+				}
 
-		Ir.getInstance().AddIrCommand(new IrCommandPrintInt(t));
+				/* Check own or inherited class methods first */
+				Type member = st.currentClass.findMember(funcName);
+				if (member != null)
+				{
+					if (!(member instanceof TypeFunction))
+					{
+						throwError();
+					}
+					funcType = (TypeFunction) member;
+				}
+			}
 
-		return null;
+			/* Fall back to global function lookup */
+			if (funcType == null)
+			{
+				Type f = st.findValue(funcName);
+				if (f == null || !(f instanceof TypeFunction))
+				{
+					throwError();
+				}
+				funcType = (TypeFunction) f;
+			}
+		}
+
+		/* [3] Verify argument count and types */
+		TypeList expIt = funcType.params;
+		AstExpList actIt = params;
+		while (expIt != null && actIt != null)
+		{
+			Type argType = actIt.head.semantMe();
+			if (!Type.canAssign(expIt.head, argType))
+			{
+				actIt.head.throwError();
+			}
+			expIt = expIt.tail;
+			actIt = actIt.tail;
+		}
+
+		if (expIt != null || actIt != null)
+		{
+			throwError();
+		}
+
+		return funcType.returnType;
 	}
 }

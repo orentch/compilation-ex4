@@ -1,7 +1,5 @@
 package ast;
 
-import temp.*;
-
 public abstract class AstNode
 {
 	/*******************************************/
@@ -10,6 +8,19 @@ public abstract class AstNode
 	/* a graphviz dot format of the AST ...    */
 	/*******************************************/
 	public int serialNumber;
+
+	/***********************************************/
+	/* Source line number for semantic error reporting */
+	/***********************************************/
+	public int line;
+
+	/***********************************************/
+	/* Helper to abort with ERROR(<line>)          */
+	/***********************************************/
+	protected void throwError()
+	{
+		throw new RuntimeException("ERROR(" + line + ")");
+	}
 	
 	/***********************************************/
 	/* The default message for an unknown AST node */
@@ -19,11 +30,12 @@ public abstract class AstNode
 		System.out.print("AST NODE UNKNOWN\n");
 	}
 
-	/*****************************************/
-	/* The default IR action for an AST node */
-	/*****************************************/
-	public Temp irMe()
+	public static <T extends AstNode> T atLine(T node, int line)
 	{
-		return null;
+		if (node != null) 
+			node.line = line;
+		return node;
 	}
+
+	public temp.Temp irMe() { return null; }
 }

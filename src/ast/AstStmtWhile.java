@@ -1,7 +1,7 @@
 package ast;
 
-import temp.*;
-import ir.*;
+import types.*;
+import symboltable.*;
 
 public class AstStmtWhile extends AstStmt
 {
@@ -17,55 +17,21 @@ public class AstStmtWhile extends AstStmt
 		this.body = body;
 	}
 
-	public Temp irMe()
+	@Override
+	public Type semantMe()
 	{
-		/*******************************/
-		/* [1] Allocate 2 fresh labels */
-		/*******************************/
-		String labelEnd   = IrCommand.getFreshLabel("end");
-		String labelStart = IrCommand.getFreshLabel("start");
+		if (cond == null || cond.semantMe() != TypeInt.getInstance())
+		{
+			throwError();
+		}
 
-		/*********************************/
-		/* [2] entry label for the while */
-		/*********************************/
-		Ir.
-				getInstance().
-				AddIrCommand(new IrCommandLabel(labelStart));
+		SymbolTable.getInstance().beginScope();
+		if (body != null)
+		{
+			body.semantMe();
+		}
+		SymbolTable.getInstance().endScope();
 
-		/********************/
-		/* [3] cond.IRme(); */
-		/********************/
-		Temp condTemp = cond.irMe();
-
-		/******************************************/
-		/* [4] Jump conditionally to the loop end */
-		/******************************************/
-		Ir.
-				getInstance().
-				AddIrCommand(new IrCommandJumpIfEqToZero(condTemp,labelEnd));
-
-		/*******************/
-		/* [5] body.IRme() */
-		/*******************/
-		body.irMe();
-
-		/******************************/
-		/* [6] Jump to the loop entry */
-		/******************************/
-		Ir.
-				getInstance().
-				AddIrCommand(new IrCommandJumpLabel(labelStart));
-
-		/**********************/
-		/* [7] Loop end label */
-		/**********************/
-		Ir.
-				getInstance().
-				AddIrCommand(new IrCommandLabel(labelEnd));
-
-		/*******************/
-		/* [8] return null */
-		/*******************/
 		return null;
 	}
 }

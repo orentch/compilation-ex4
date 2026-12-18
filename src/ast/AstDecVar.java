@@ -2,9 +2,6 @@ package ast;
 
 import types.*;
 import symboltable.*;
-import temp.*;
-import ir.*;
-
 
 public class AstDecVar extends AstDec
 {
@@ -60,48 +57,55 @@ public class AstDecVar extends AstDec
 			
 	}
 
+	@Override
 	public Type semantMe()
 	{
-		Type t;
-	
-		/****************************/
-		/* [1] Check If Type exists */
-		/****************************/
-		t = SymbolTable.getInstance().find(type);
-		if (t == null)
+		SymbolTable st = SymbolTable.getInstance();
+
+		if (st.findInCurrentScope(name) != null)
 		{
-			System.out.format(">> ERROR [%d:%d] non existing type %s\n",2,2,type);
-			System.exit(0);
-		}
-		
-		/**************************************/
-		/* [2] Check That Name does NOT exist */
-		/**************************************/
-		if (SymbolTable.getInstance().find(name) != null)
-		{
-			System.out.format(">> ERROR [%d:%d] variable %s already exists in scope\n",2,2,name);				
+			throwError();
 		}
 
-		/************************************************/
-		/* [3] Enter the Identifier to the Symbol Table */
-		/************************************************/
-		SymbolTable.getInstance().enter(name,t);
+		Type elemType = st.findType(type);
+		if (!Type.isValidVarType(elemType))
+		{
+			throwError();
+		}
 
-		/************************************************************/
-		/* [4] Return value is irrelevant for variable declarations */
-		/************************************************************/
-		return null;		
-	}
+		boolean inClassBody = st.currentClass != null && st.currentReturnType == null;
 
-	public Temp irMe()
-	{
-		Ir.getInstance().AddIrCommand(new IrCommandAllocate(name));
+		if (inClassBody)
+		{
+			if (st.currentClass.father != null && st.currentClass.father.findMember(name) != null)
+			{
+				throwError();
+			}
+
+			if (initialValue != null &&
+				!(initialValue instanceof AstExpInt ||
+				  initialValue instanceof AstExpString ||
+				  initialValue instanceof AstExpNil))
+			{
+				throwError();
+			}
+		}
 
 		if (initialValue != null)
 		{
-			Ir.getInstance().AddIrCommand(new IrCommandStore(name,initialValue.irMe()));
+			Type initType = initialValue.semantMe();
+			if (!Type.canAssign(elemType, initType))
+			{
+				throwError();
+			}
 		}
+
+		st.enter(name, elemType);
+		if (inClassBody)
+		{
+			st.currentClass.addMember(new TypeClassVarDec(elemType, name));
+		}
+
 		return null;
 	}
-	
 }

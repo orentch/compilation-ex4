@@ -1,15 +1,42 @@
 package ast;
 
 import types.*;
-import temp.*;
-import ir.*;
 
 public class AstExpBinop extends AstExp
 {
 	int op;
 	public AstExp left;
 	public AstExp right;
-	
+
+	public static final int OP_PLUS = 0;
+	public static final int OP_MINUS = 1;
+	public static final int OP_TIMES = 2;
+	public static final int OP_DIV = 3;
+	public static final int OP_EQ = 6;
+
+	/*****************************************************/
+	/* Fold +, -, *, / over constant int operands so that */
+	/* e.g. new int[1-1] and x/(2-2) are caught as well. */
+	/*****************************************************/
+	@Override
+	public Integer constValue()
+	{
+		Integer l = left.constValue();
+		Integer r = right.constValue();
+		if (l == null || r == null)
+		{
+			return null;
+		}
+		switch (op)
+		{
+			case OP_PLUS:  return l + r;
+			case OP_MINUS: return l - r;
+			case OP_TIMES: return l * r;
+			case OP_DIV:   return (r == 0) ? null : l / r;
+			default:       return null;
+		}
+	}
+
 	/******************/
 	/* CONSTRUCTOR(S) */
 	/******************/
@@ -75,54 +102,57 @@ public class AstExpBinop extends AstExp
 
 	public Type semantMe()
 	{
-		Type t1 = null;
-		Type t2 = null;
+		if (left  == null || right == null)
+		{
+			throwError();
+		}
 		
-		if (left  != null) t1 = left.semantMe();
-		if (right != null) t2 = right.semantMe();
+		Type leftType = left.semantMe();
+		Type rightType = right.semantMe();
+
+		if (op == OP_PLUS)
+		{
+			if ((leftType == TypeInt.getInstance()) && (rightType == TypeInt.getInstance()))
+			{
+				return TypeInt.getInstance();
+			}
+
+			if ((leftType == TypeString.getInstance()) && (rightType == TypeString.getInstance()))
+			{
+				return TypeString.getInstance();
+			}
+			throwError();
+		}
+
+		if (op == OP_EQ)
+		{
+			if (!Type.canCompareEq(leftType, rightType))
+			{
+				throwError();
+			}
+			return TypeInt.getInstance();
+		}
+
+		if (op == OP_DIV)
+		{
+			if (leftType != TypeInt.getInstance() || rightType != TypeInt.getInstance())
+			{
+				throwError();
+			}
+			Integer divisor = right.constValue();
+			if (divisor != null && divisor == 0)
+			{
+				throwError();
+			}
+			return TypeInt.getInstance();
+		}
 		
-		if ((t1 == TypeInt.getInstance()) && (t2 == TypeInt.getInstance()))
+		if (leftType == TypeInt.getInstance() && rightType == TypeInt.getInstance())
 		{
 			return TypeInt.getInstance();
 		}
-		System.exit(0);
+
+		throwError();
 		return null;
 	}
-
-	public Temp irMe()
-	{
-		Temp t1 = null;
-		Temp t2 = null;
-		Temp dst = TempFactory.getInstance().getFreshTemp();
-
-		if (left  != null) t1 = left.irMe();
-		if (right != null) t2 = right.irMe();
-
-		if (op == 0)
-		{
-			Ir.
-					getInstance().
-					AddIrCommand(new IrCommandBinopAddIntegers(dst,t1,t2));
-		}
-		if (op == 2)
-		{
-			Ir.
-					getInstance().
-					AddIrCommand(new IrCommandBinopMulIntegers(dst,t1,t2));
-		}
-		if (op == 3)
-		{
-			Ir.
-					getInstance().
-					AddIrCommand(new IrCommandBinopEqIntegers(dst,t1,t2));
-		}
-		if (op == 4)
-		{
-			Ir.
-					getInstance().
-					AddIrCommand(new IrCommandBinopLtIntegers(dst,t1,t2));
-		}
-		return dst;
-	}
-
 }

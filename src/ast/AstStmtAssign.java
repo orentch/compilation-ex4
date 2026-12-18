@@ -1,8 +1,6 @@
 package ast;
 
 import types.*;
-import temp.*;
-import ir.*;
 
 public class AstStmtAssign extends AstStmt
 {
@@ -64,28 +62,16 @@ public class AstStmtAssign extends AstStmt
 		AstGraphviz.getInstance().logEdge(serialNumber,exp.serialNumber);
 	}
 
+	@Override
 	public Type semantMe()
 	{
-		Type t1 = null;
-		Type t2 = null;
-		
-		if (var != null) t1 = var.semantMe();
-		if (exp != null) t2 = exp.semantMe();
-		
-		if (t1 != t2)
+		Type varType = (var != null) ? var.semantMe() : null;
+		Type expType = (exp != null) ? exp.semantMe() : null;
+
+		if (!Type.canAssign(varType, expType))
 		{
-			System.out.format(">> ERROR [%d:%d] type mismatch for var := exp\n",6,6);				
+			throwError();
 		}
-		return null;
-	}
-
-	public Temp irMe()
-	{
-		Temp src = exp.irMe();
-		Ir.
-				getInstance().
-				AddIrCommand(new IrCommandStore(((AstExpVarSimple) var).name,src));
-
 		return null;
 	}
 }

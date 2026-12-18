@@ -1,6 +1,6 @@
 package ast;
 
-import temp.*;
+import types.*;
 
 public class AstStmtCall extends AstStmt
 {
@@ -39,10 +39,13 @@ public class AstStmtCall extends AstStmt
 		AstGraphviz.getInstance().logEdge(serialNumber,callExp.serialNumber);
 	}
 
-	public Temp irMe()
+	@Override
+	public Type semantMe()
 	{
-		if (callExp != null) callExp.irMe();
-
+		if (callExp != null)
+		{
+			callExp.semantMe();
+		}
 		return null;
 	}
 }

@@ -1,8 +1,6 @@
 package ast;
 
 import types.*;
-import temp.*;
-import ir.*;
 
 public class AstExpInt extends AstExp
 {
@@ -45,10 +43,9 @@ public class AstExpInt extends AstExp
 		return TypeInt.getInstance();
 	}
 
-	public Temp irMe()
+	@Override
+	public Integer constValue()
 	{
-		Temp t = TempFactory.getInstance().getFreshTemp();
-		Ir.getInstance().AddIrCommand(new IRcommandConstInt(t,value));
-		return t;
+		return value;
 	}
 }
