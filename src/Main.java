@@ -2,6 +2,7 @@ import java.io.*;
 import java.io.PrintWriter;
 import java_cup.runtime.Symbol;
 import ast.*;
+import ir.*;
 
 public class Main
 {
@@ -57,6 +58,11 @@ public class Main
 			/* [8] IR the AST ... */
 			/**********************/
 			ast.irMe();
+
+			/**********************/
+			/* [8.5] Print IR */
+			/**********************/
+			Ir.getInstance().printMe();
 
 			/**************************/
 			/* [9] Close output file */

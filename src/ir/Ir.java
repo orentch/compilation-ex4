@@ -64,4 +64,18 @@ public class Ir
 		}
 		return instance;
 	}
+
+	/******************************/
+	/* PRINT IR 				  */
+	/******************************/
+	public void printMe()
+	{
+		if (head != null) System.out.println(head);
+		IrCommandList it = tail;
+		while (it != null)
+		{
+			if (it.head != null) System.out.println(it.head);
+			it = it.tail;
+		}
+	}
 }
