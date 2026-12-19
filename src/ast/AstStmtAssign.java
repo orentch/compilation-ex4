@@ -1,6 +1,8 @@
 package ast;
 
 import types.*;
+import ir.*;
+import temp.*;
 
 public class AstStmtAssign extends AstStmt
 {
@@ -72,6 +74,15 @@ public class AstStmtAssign extends AstStmt
 		{
 			throwError();
 		}
+		return null;
+	}
+
+	@Override
+	public Temp irMe()
+	{
+		Temp src = exp.irMe();
+		String irName = ((AstExpVarSimple) var).irName;
+		Ir.getInstance().AddIrCommand(new IrCommandStore(irName, src));
 		return null;
 	}
 }

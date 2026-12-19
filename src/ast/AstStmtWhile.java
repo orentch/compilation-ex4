@@ -2,6 +2,8 @@ package ast;
 
 import types.*;
 import symboltable.*;
+import ir.*;
+import temp.*;
 
 public class AstStmtWhile extends AstStmt
 {
@@ -32,6 +34,24 @@ public class AstStmtWhile extends AstStmt
 		}
 		SymbolTable.getInstance().endScope();
 
+		return null;
+	}
+
+	@Override
+	public Temp irMe()
+	{
+		String labelStart  = IrCommand.getFreshLabel("start");
+		String labelEnd  = IrCommand.getFreshLabel("end");
+
+		Ir.getInstance().AddIrCommand(new IrCommandLabel(labelStart));
+
+		Temp condTemp = cond.irMe();
+		Ir.getInstance().AddIrCommand(new IrCommandJumpIfEqToZero(condTemp, labelEnd));
+
+		if (body != null) body.irMe();
+
+		Ir.getInstance().AddIrCommand(new IrCommandJumpLabel(labelStart));
+		Ir.getInstance().AddIrCommand(new IrCommandLabel(labelEnd));
 		return null;
 	}
 }

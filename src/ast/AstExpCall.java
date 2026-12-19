@@ -4,6 +4,9 @@ import types.*;
 
 import symboltable.*;
 
+import ir.*;
+import temp.*;
+
 public class AstExpCall extends AstExp
 {
 	/****************/

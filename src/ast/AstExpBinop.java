@@ -1,6 +1,8 @@
 package ast;
 
 import types.*;
+import ir.*;
+import temp.*;
 
 public class AstExpBinop extends AstExp
 {
@@ -12,7 +14,11 @@ public class AstExpBinop extends AstExp
 	public static final int OP_MINUS = 1;
 	public static final int OP_TIMES = 2;
 	public static final int OP_DIV = 3;
+	public static final int OP_LT = 4;
+	public static final int OP_GT = 5;
 	public static final int OP_EQ = 6;
+	public static final int OP_AND = 7;
+	public static final int OP_OR = 8;
 
 	/*****************************************************/
 	/* Fold +, -, *, / over constant int operands so that */
@@ -154,5 +160,25 @@ public class AstExpBinop extends AstExp
 
 		throwError();
 		return null;
+	}
+
+	@Override
+	public Temp irMe()
+	{
+		Temp t1 = (left != null)  ? left.irMe()  : null;
+		Temp t2 = (right != null) ? right.irMe() : null;
+		Temp dst = TempFactory.getInstance().getFreshTemp();
+
+		if (op == OP_PLUS)  { Ir.getInstance().AddIrCommand(new IrCommandBinopAddIntegers(dst, t1, t2)); }
+		if (op == OP_MINUS) { Ir.getInstance().AddIrCommand(new IrCommandBinopSubIntegers(dst, t1, t2)); }
+		if (op == OP_TIMES) { Ir.getInstance().AddIrCommand(new IrCommandBinopMulIntegers(dst, t1, t2)); }
+		if (op == OP_DIV)   { Ir.getInstance().AddIrCommand(new IrCommandBinopDivIntegers(dst, t1, t2)); }
+		if (op == OP_LT)    { Ir.getInstance().AddIrCommand(new IrCommandBinopLtIntegers(dst, t1, t2)); }
+		if (op == OP_GT)    { Ir.getInstance().AddIrCommand(new IrCommandBinopLtIntegers(dst, t2, t1)); }
+		if (op == OP_EQ)    { Ir.getInstance().AddIrCommand(new IrCommandBinopEqIntegers(dst, t1, t2)); }
+		if (op == OP_AND)   { Ir.getInstance().AddIrCommand(new IrCommandBinopMulIntegers(dst, t1, t2)); }
+		if (op == OP_OR)    { Ir.getInstance().AddIrCommand(new IrCommandBinopAddIntegers(dst, t1, t2)); }
+
+		return dst;
 	}
 }

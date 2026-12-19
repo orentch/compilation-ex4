@@ -2,6 +2,8 @@ package ast;
 
 import types.*;
 import symboltable.*;
+import ir.*;
+import temp.*;
 
 public class AstDecVar extends AstDec
 {
@@ -106,6 +108,21 @@ public class AstDecVar extends AstDec
 			st.currentClass.addMember(new TypeClassVarDec(elemType, name));
 		}
 
+		return null;
+	}
+
+	public String irName; // e.g., set during semantMe() as name + "@" + serialNumber
+
+	@Override
+	public Temp irMe()
+	{
+		Ir.getInstance().AddIrCommand(new IrCommandAllocate(irName));
+		
+		if (initialValue != null)
+		{
+			Ir.getInstance().AddIrCommand(new IrCommandStore(irName, initialValue.irMe()));
+		}
+		
 		return null;
 	}
 }

@@ -1,6 +1,8 @@
 package ast;
 
 import types.*;
+import ir.*;
+import temp.*;
 
 public class AstDecList extends AstNode
 {
@@ -61,6 +63,28 @@ public class AstDecList extends AstNode
 		/*************************************/
 		if (head != null) head.semantMe();
 		if (tail != null) tail.semantMe();
+
+		return null;
+	}
+
+	@Override
+	public Temp irMe()
+	{
+		for (AstDecList it = this; it != null; it = it.tail)  /* Pass 1: all global variables in source order */
+		{
+			if (it.head instanceof AstDecVar)
+			{
+				it.head.irMe();
+			}
+		}
+		
+		for (AstDecList it = this; it != null; it = it.tail)  /* Pass 2: functions (void main) */
+		{
+			if (it.head instanceof AstDecFunc)
+			{
+				it.head.irMe();
+			}
+		}
 
 		return null;
 	}

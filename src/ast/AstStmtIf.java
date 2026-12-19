@@ -2,6 +2,8 @@ package ast;
 
 import types.*;
 import symboltable.*;
+import ir.*;
+import temp.*;
 
 public class AstStmtIf extends AstStmt
 {
@@ -100,5 +102,27 @@ public class AstStmtIf extends AstStmt
 		/* [4] Return value is irrelevant for if statement */
 		/**************************************************/
 		return null;		
+	}
+
+	@Override
+	public Temp irMe()
+	{
+		String labelEnd  = IrCommand.getFreshLabel("end");
+		String labelElse = (elseBody != null) ? IrCommand.getFreshLabel("else") : labelEnd;
+
+		Temp condTemp = cond.irMe();
+		Ir.getInstance().AddIrCommand(new IrCommandJumpIfEqToZero(condTemp, labelElse));
+
+		if (body != null) body.irMe();
+
+		if (elseBody != null)
+		{
+			Ir.getInstance().AddIrCommand(new IrCommandJumpLabel(labelEnd));
+			Ir.getInstance().AddIrCommand(new IrCommandLabel(labelElse));
+			elseBody.irMe();
+		}
+
+		Ir.getInstance().AddIrCommand(new IrCommandLabel(labelEnd));
+		return null;
 	}
 }

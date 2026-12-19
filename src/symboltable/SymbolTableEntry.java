@@ -40,6 +40,8 @@ public class SymbolTableEntry
 	public int prevtopIndex;
 
 	public boolean isType; // true for int, string, void, classes, array typedefs
+
+	public String irName;
 	
 	/******************/
 	/* CONSTRUCTOR(S) */

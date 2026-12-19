@@ -2,6 +2,8 @@ package ast;
 
 import types.*;
 import symboltable.*;
+import ir.*;
+import temp.*;
 
 public class AstExpVarSimple extends AstExpVar
 {
@@ -9,6 +11,7 @@ public class AstExpVarSimple extends AstExpVar
 	/* simple variable name */
 	/************************/
 	public String name;	
+	public String irName;
 	
 	/******************/
 	/* CONSTRUCTOR(S) */
@@ -78,6 +81,14 @@ public class AstExpVarSimple extends AstExpVar
 		{
 			throwError();
 		}
+		return t;
+	}
+
+	@Override
+	public Temp irMe()
+	{
+		Temp t = TempFactory.getInstance().getFreshTemp();
+		Ir.getInstance().AddIrCommand(new IrCommandLoad(t, irName));
 		return t;
 	}
 }
