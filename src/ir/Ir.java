@@ -78,4 +78,16 @@ public class Ir
 			it = it.tail;
 		}
 	}
+
+	public java.util.List<IrCommand> getCommands()
+	{
+		/* Expose the linear IR once so CFG and future analyses share it. */
+		java.util.ArrayList<IrCommand> commands = new java.util.ArrayList<IrCommand>();
+		if (head != null) commands.add(head);
+		for (IrCommandList it = tail; it != null; it = it.tail)
+		{
+			if (it.head != null) commands.add(it.head);
+		}
+		return commands;
+	}
 }

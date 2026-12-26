@@ -1,25 +1,17 @@
-/***********/
-/* PACKAGE */
-/***********/
 package ir;
 
-/*******************/
-/* GENERAL IMPORTS */
-/*******************/
-
-/*******************/
-/* PROJECT IMPORTS */
-/*******************/
-import temp.*;
+import temp.Temp;
 
 public class IRcommandConstInt extends IrCommand
 {
-	Temp t;
-	int value;
-	
+	public Temp t;
+	public Temp dst;
+	public int value;
+
 	public IRcommandConstInt(Temp t, int value)
 	{
 		this.t = t;
+		this.dst = t;
 		this.value = value;
 	}
 }

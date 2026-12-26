@@ -102,7 +102,8 @@ public class AstDecVar extends AstDec
 			}
 		}
 
-		st.enter(name, elemType);
+		this.irName = name + "@" + serialNumber;
+		st.enter(name, elemType, this.irName);
 		if (inClassBody)
 		{
 			st.currentClass.addMember(new TypeClassVarDec(elemType, name));

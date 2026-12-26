@@ -49,6 +49,11 @@ public class AstExpVarSimple extends AstExpVar
 	public Type semantMe()
 	{
 		SymbolTable st = SymbolTable.getInstance();
+		SymbolTableEntry entry = st.findEntry(name);
+		if (entry != null)
+		{
+			this.irName = entry.irName;
+		}
 
 		if (st.currentClass != null)
 		{

@@ -143,4 +143,16 @@ public class AstExpCall extends AstExp
 
 		return funcType.returnType;
 	}
+
+	@Override
+	public Temp irMe()
+	{
+		if ("PrintInt".equals(funcName) && params != null && params.head != null)
+		{
+			Temp argument = params.head.irMe();
+			Ir.getInstance().AddIrCommand(new IrCommandPrintInt(argument));
+			return argument;
+		}
+		return null;
+	}
 }
