@@ -61,8 +61,9 @@ public class DfaUseBeforeSet implements IDfa<Set<String>>
 		else if (cmd instanceof IrCommandLoad)
 		{
 			IrCommandLoad load = (IrCommandLoad) cmd;
+			boolean sourceUninitialized = out.contains(load.varName);
 			out.remove(tempKey(load.dst));
-			if (out.contains(load.varName))
+			if (sourceUninitialized)
 			{
 				// This is a possibly uninitialized variable use.
 				errors.add(baseName(load.varName));
@@ -72,8 +73,9 @@ public class DfaUseBeforeSet implements IDfa<Set<String>>
 		else if (cmd instanceof IrCommandStore)
 		{
 			IrCommandStore store = (IrCommandStore) cmd;
+			boolean sourceUninitialized = out.contains(tempKey(store.src));
 			out.remove(store.varName);
-			if (out.contains(tempKey(store.src)))
+			if (sourceUninitialized)
 			{
 				// An uninitialized source propagates to the assigned variable.
 				out.add(store.varName);
@@ -115,8 +117,10 @@ public class DfaUseBeforeSet implements IDfa<Set<String>>
 
 	private void transferBinop(Set<String> out, Temp dst, Temp t1, Temp t2)
 	{
+		boolean operandsUninitialized =
+			out.contains(tempKey(t1)) || out.contains(tempKey(t2));
 		out.remove(tempKey(dst));
-		if (out.contains(tempKey(t1)) || out.contains(tempKey(t2)))
+		if (operandsUninitialized)
 		{
 			out.add(tempKey(dst));
 		}
