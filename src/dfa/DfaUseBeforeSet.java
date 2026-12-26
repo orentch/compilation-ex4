@@ -52,9 +52,9 @@ public class DfaUseBeforeSet implements IDfa<Set<String>>
 			// A declaration starts with no known initialized value.
 			out.add(((IrCommandAllocate) cmd).varName);
 		}
-		else if (cmd instanceof IRcommandConstInt)
+		else if (cmd instanceof IrCommandConstInt)
 		{
-			IRcommandConstInt c = (IRcommandConstInt) cmd;
+			IrCommandConstInt c = (IrCommandConstInt) cmd;
 			// Constants initialize the destination temporary.
 			out.remove(tempKey(c.t));
 		}
