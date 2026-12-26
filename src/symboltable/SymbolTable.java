@@ -93,6 +93,16 @@ public class SymbolTable
 		enterInternal(name, t, false);
 	}
 
+	public void enter(String name, Type t, String irName)
+	{
+		enterInternal(name, t, false);
+		SymbolTableEntry entry = findEntry(name);
+		if (entry != null)
+		{
+			entry.irName = irName;
+		}
+	}
+
 	/*****************************************************/
 	/* Enter a type name (primitive, class, array)       */
 	/*****************************************************/
@@ -101,7 +111,7 @@ public class SymbolTable
 		enterInternal(name, t, true);
 	}
 
-	private SymbolTableEntry findEntry(String name)
+	public SymbolTableEntry findEntry(String name)
 	{
 		if (name == null || name.isEmpty())
 		{
