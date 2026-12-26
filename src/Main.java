@@ -3,6 +3,8 @@ import java.io.PrintWriter;
 import java_cup.runtime.Symbol;
 import ast.*;
 import ir.*;
+import dfa.*;
+import java.util.TreeSet;
 
 public class Main
 {
@@ -64,6 +66,21 @@ public class Main
 			/**********************/
 			Ir.getInstance().printMe();
 
+			DfaUseBeforeSet analysis = new DfaUseBeforeSet();
+			// Run the modular DFA engine, then format its collected diagnostics.
+			new DfaEngine().run(Ir.getInstance(), analysis);
+			if (analysis.getErrors().isEmpty())
+			{
+				fileWriter.println("!OK");
+			}
+			else
+			{
+				for (String name : new TreeSet<String>(analysis.getErrors()))
+				{
+					fileWriter.println(name);
+				}
+			}
+
 			/**************************/
 			/* [9] Close output file */
 			/**************************/
@@ -77,7 +94,23 @@ public class Main
 
 		catch (Exception e)
 		{
-			e.printStackTrace();
+			try
+			{
+				PrintWriter errorWriter = new PrintWriter(argv[1]);
+				String message = e.getMessage();
+				if (message != null && message.startsWith("ERROR"))
+				{
+					errorWriter.println(message);
+				}
+				else
+				{
+					errorWriter.println("ERROR");
+				}
+				errorWriter.close();
+			}
+			catch (Exception ignored)
+			{
+			}
 		}
 	}
 }
