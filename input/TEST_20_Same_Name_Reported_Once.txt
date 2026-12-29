@@ -1,0 +1,10 @@
+int x;
+void main() {
+  int y := x;
+  int x;
+  PrintInt(x);
+  if (1) {
+    int x;
+    PrintInt(x);
+  }
+}

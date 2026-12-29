@@ -1,0 +1,10 @@
+void main() {
+  int TEMP;
+  PrintInt(1);
+  PrintInt(1);
+  PrintInt(1);
+  PrintInt(1);
+  PrintInt(1);
+  PrintInt(1);
+  PrintInt(TEMP);
+}

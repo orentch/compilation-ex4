@@ -1,0 +1,6 @@
+void main() {
+  int x;
+  int c := 1;
+  while (c) { x := 1; return; }
+  PrintInt(x);
+}

@@ -48,7 +48,8 @@ public class DfaEngine
 		}
 
 		/* Chaotic worklist iteration until all IN/OUT values stabilize. */
-		Deque<CfgNode> work = new ArrayDeque<CfgNode>(nodes);
+		Deque<CfgNode> work = new ArrayDeque<CfgNode>(analysis.getDirection() == DfaDirection.FORWARD
+			? reachableFromEntry() : nodes);
 		while (!work.isEmpty())
 		{
 			CfgNode node = work.removeFirst();
@@ -92,6 +93,23 @@ public class DfaEngine
 		return result;
 	}
 
+	/* Code after a return is on no path from the entry, so it is not analyzed. */
+	private Set<CfgNode> reachableFromEntry()
+	{
+		Set<CfgNode> reachable = new LinkedHashSet<CfgNode>();
+		Deque<CfgNode> stack = new ArrayDeque<CfgNode>();
+		if (!nodes.isEmpty()) stack.push(nodes.get(0));
+		while (!stack.isEmpty())
+		{
+			CfgNode node = stack.pop();
+			if (reachable.add(node))
+			{
+				for (CfgNode next : node.successors) stack.push(next);
+			}
+		}
+		return reachable;
+	}
+
 	private <T> T joinNodes(ArrayList<CfgNode> adjacent,
 		IdentityHashMap<IrCommand, T> boundary, IDfa<T> analysis)
 	{
@@ -133,7 +151,7 @@ public class DfaEngine
 				link(node, labels.get(((IrCommandJumpIfEqToZero) node.command).labelName));
 				link(node, fallthrough);
 			}
-			else
+			else if (!(node.command instanceof IrCommandReturn))
 			{
 				link(node, fallthrough);
 			}

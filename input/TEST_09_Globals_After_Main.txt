@@ -1,0 +1,7 @@
+int x;
+void main() {
+  x := 1;
+  PrintInt(x);
+}
+int y := x;
+int z := y;

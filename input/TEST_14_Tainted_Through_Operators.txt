@@ -1,0 +1,13 @@
+void main() {
+  int u;
+  int a := u + 1;
+  int b := 1 - a;
+  int c := b * 2;
+  int d := 2 / c;
+  int e := d < 3;
+  int f := 3 > e;
+  int g := f = 1;
+  int h := 1 and g;
+  int i := h or 0;
+  PrintInt(i);
+}

@@ -1,0 +1,7 @@
+void main() {
+  int u;
+  int ok := 1;
+  int r := (((ok + 2) * 3 - 4) / 5 < 6) and ((ok > 0) or (ok = 1));
+  PrintInt(r);
+  r := ((((u + 1) * 2 - 3) / 4 < 5) and 1) or 0;
+}

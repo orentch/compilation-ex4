@@ -1,0 +1,12 @@
+void main() {
+  int x;
+  int c := 1;
+  if (c) {
+    int x := 5;
+    PrintInt(x);
+  } else {
+    int x := 6;
+    PrintInt(x);
+  }
+  PrintInt(x);
+}
