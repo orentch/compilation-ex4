@@ -1,0 +1,12 @@
+void main() {
+  int i := 3;
+  while (i > 0) {
+    int x;
+    int y;
+    y := i;
+    PrintInt(y);
+    PrintInt(x);
+    x := 1;
+    i := i - 1;
+  }
+}

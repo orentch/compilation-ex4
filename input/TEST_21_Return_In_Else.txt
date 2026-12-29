@@ -1,0 +1,6 @@
+void main() {
+  int x;
+  int c := 1;
+  if (c) { x := 1; } else { return; }
+  PrintInt(x);
+}

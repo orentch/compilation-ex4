@@ -128,7 +128,7 @@ public class DfaUseBeforeSet implements IDfa<Set<String>>
 
 	private String tempKey(Temp temp)
 	{
-		return "TEMP@" + temp.getSerialNumber();
+		return "@" + temp.getSerialNumber();
 	}
 
 	private String baseName(String irName)

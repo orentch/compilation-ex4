@@ -84,4 +84,12 @@ public class AstStmtReturn extends AstStmt
 
 		return null;
 	}
+
+	@Override
+	public Temp irMe()
+	{
+		if (exp != null) exp.irMe();
+		Ir.getInstance().AddIrCommand(new IrCommandReturn());
+		return null;
+	}
 }

@@ -55,7 +55,7 @@ OUTPUT   = ${OUTPUT_DIR}/Output.txt
 # TARGET #
 ##########
 compile:
-	clear
+	-clear
 	@echo "*******************************"
 	@echo "*                             *"
 	@echo "*                             *"

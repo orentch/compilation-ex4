@@ -46,11 +46,6 @@ public class Main
 			/***********************************/
 			ast = (AstDecList) p.parse().value;
 
-			/*************************/
-			/* [6] Print the AST ... */
-			/*************************/
-			ast.printMe();
-
 			/**************************/
 			/* [7] Semant the AST ... */
 			/**************************/
@@ -71,25 +66,17 @@ public class Main
 			new DfaEngine().run(Ir.getInstance(), analysis);
 			if (analysis.getErrors().isEmpty())
 			{
-				fileWriter.println("!OK");
+				fileWriter.print("!OK");
 			}
 			else
 			{
-				for (String name : new TreeSet<String>(analysis.getErrors()))
-				{
-					fileWriter.println(name);
-				}
+				fileWriter.print(String.join("\n", new TreeSet<String>(analysis.getErrors())));
 			}
 
 			/**************************/
 			/* [9] Close output file */
 			/**************************/
 			fileWriter.close();
-
-			/*************************************/
-			/* [10] Finalize AST GRAPHIZ DOT file */
-			/*************************************/
-			AstGraphviz.getInstance().finalizeFile();
 		}
 
 		catch (Exception e)
@@ -100,11 +87,11 @@ public class Main
 				String message = e.getMessage();
 				if (message != null && message.startsWith("ERROR"))
 				{
-					errorWriter.println(message);
+					errorWriter.print(message);
 				}
 				else
 				{
-					errorWriter.println("ERROR");
+					errorWriter.print("ERROR");
 				}
 				errorWriter.close();
 			}
